@@ -1,0 +1,13 @@
+main { --section-space: clamp(32px, 4vw, 56px); }
+main > :is(.chapter,.about,.photo-strip,.lp-scope,.lp-process,.lp-next) { padding-block: 0; margin-block: var(--section-space) 0; }
+main > .inquiry-section { margin-block: var(--section-space); }
+main > .hero { padding-bottom: 0; }
+main > .hero .mosaic-grid { opacity: 1; }
+.route-grid .photo-route h3 { font-weight: 400; letter-spacing: -.008em; word-spacing: .04em; line-height: 1.04; }
+.route-grid .photo-route h3 .type-word,.route-grid .photo-route h3 .type-glyph { padding: 0; background: transparent; color: inherit; font: inherit; }
+
+.photo-route { --label:var(--paper); }
+.photo-route:nth-of-type(2) { --label:var(--pink); }
+.photo-route:nth-of-type(3) { --label:var(--lime); }
+.route-grid .photo-route h3 { line-height:1.35; }
+.route-grid .photo-route h3 .type-word { background:var(--label);color:var(--ink);border-radius:.26em;padding:.02em .17em;line-height:1.1; }

@@ -1,0 +1,255 @@
+const site = window.SITE;
+const links = site.links;
+const escapeText = value => String(value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+const routes = {home:'index.html',google:'google.html',meta:'meta.html',creative:'creative.html',privacy:'privacy.html',terms:'terms.html',cookies:'cookies.html'};
+for (const key of ['about','services','concepts','team','pricing','reviews','contact']) routes[key] = 'index.html#' + key;
+const isMainPage = !document.body.dataset.pageTitle;
+for (const anchor of document.querySelectorAll('a[href]')) {
+  const href = anchor.getAttribute('href');
+  const route = isMainPage && href.startsWith('#') ? 'index.html' + href : href;
+  const key = Object.keys(routes).find(key => routes[key] === route);
+  if (key && links[key]) anchor.setAttribute('href', links[key]);
+}
+const brand = '<a class="brand" href="'+escapeText(links.home)+'"><img alt="" src="'+escapeText(site.logo)+'"><span>'+escapeText(site.name)+'</span></a>';
+const link = (key,label) => '<a href="'+escapeText(links[key])+'">'+label+'</a>';
+document.title = [document.body.dataset.pageTitle,site.tabTitle].filter(Boolean).join(' | ');
+document.querySelector('link[rel="icon"]').href = site.logo;
+const serviceItems = [['google','Google Ads','search'],['meta','Meta Ads','social'],['creative','Creative studio','creative']];
+const serviceLinks = serviceItems.map(([key,label,icon]) =>
+  '<a href="'+escapeText(links[key])+'"><img src="img/nav-'+icon+'.webp" alt=""><span>'+label+'</span></a>'
+).join('');
+const serviceMenu = '<div class="service-nav"><div class="service-trigger">'+link('services','Services')+'<button type="button" aria-label="Show service pages" aria-expanded="false" aria-controls="service-options"><i></i></button></div><div class="service-options" id="service-options">'+serviceLinks+'</div></div>';
+const menuBars = '<span class="nav-bars" aria-hidden="true"><i></i><i></i></span>';
+document.querySelector('#header').innerHTML = '<div class="nav-inner">'+brand+'<nav class="nav-links" aria-label="Main navigation">'+link('about','About')+serviceMenu+link('team','Team')+link('reviews','Reviews')+link('pricing','Pricing')+'</nav><a class="btn" href="'+escapeText(links.contact)+'">Let’s talk</a><button type="button" class="menu-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-navigation">'+menuBars+'Menu</button></div>';
+
+const menu = document.querySelector('.menu-toggle');
+const mobileNav = document.createElement('dialog');
+mobileNav.id = 'mobile-navigation';
+mobileNav.className = 'mobile-navigation';
+mobileNav.setAttribute('aria-label', 'Site menu');
+const mobileItems = [
+  ['about','About','object-hero.webp'],
+  ['services','Services','icon-search.webp'],
+  ['team','Team','faces-camera.webp'],
+  ['reviews','Reviews','icon-social.webp'],
+  ['pricing','Pricing','process-timer.webp'],
+  ['contact','Contact','faces-mic.webp']
+];
+const mobileRows = mobileItems.map(([key,label,icon]) => {
+  const row = '<a class="menu-row-link" href="'+escapeText(links[key])+'"><img alt="" src="img/'+icon+'"><span>'+label+'</span></a>';
+  if (key === 'services') return '<div class="menu-row menu-services">'+row+'<button type="button" class="menu-expand" aria-controls="mobile-service-options" aria-expanded="false" aria-label="Show service pages"><i></i></button><div id="mobile-service-options" hidden>'+serviceLinks+'</div></div>';
+  return '<div class="menu-row">'+row+'</div>';
+}).join('');
+mobileNav.innerHTML = '<div class="menu-toolbar">'+brand+'<button class="menu-dismiss" type="button" autofocus>'+menuBars+'Close</button></div><div class="mobile-menu-scroll"><div class="mobile-menu-content"><div class="menu-art" aria-hidden="true"><img src="img/object-ads.webp" alt=""><img src="img/process-pointer.webp" alt=""></div><nav aria-label="Mobile navigation">'+mobileRows+'</nav></div></div>';
+document.body.append(mobileNav);
+const mobileBreakpoint = matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)');
+const expandServices = mobileNav.querySelector('.menu-expand');
+const mobileServices = document.querySelector('#mobile-service-options');
+function showMobileServices(expanded) {
+  mobileServices.hidden = !expanded;
+  expandServices.setAttribute('aria-expanded', String(expanded));
+  expandServices.setAttribute('aria-label', expanded ? 'Hide service pages' : 'Show service pages');
+}
+let menuScrollPosition = 0;
+function closeMenu() {
+  if (!mobileNav.open) return;
+  mobileNav.close();
+  document.documentElement.classList.remove('menu-locked');
+  document.body.style.removeProperty('--menu-offset');
+  window.scrollTo({top: menuScrollPosition, behavior: 'instant'});
+  menu.setAttribute('aria-expanded', 'false');
+  showMobileServices(false);
+}
+menu.addEventListener('click', () => {
+  if (mobileNav.open) return;
+  menuScrollPosition = window.scrollY;
+  document.body.style.setProperty('--menu-offset', -menuScrollPosition+'px');
+  document.documentElement.classList.add('menu-locked');
+  mobileNav.showModal();
+  mobileNav.querySelector('.mobile-menu-scroll').scrollTop = 0;
+  menu.setAttribute('aria-expanded','true');
+});
+mobileNav.querySelector('.menu-dismiss').addEventListener('click', closeMenu);
+expandServices.addEventListener('click', () => showMobileServices(mobileServices.hidden));
+mobileNav.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeMenu();
+});
+mobileNav.addEventListener('click', event => {
+  if (event.target.closest('a')) closeMenu();
+});
+mobileBreakpoint.addEventListener('change', () => {
+  if (!mobileBreakpoint.matches) closeMenu();
+  setDropdown(false);
+});
+window.addEventListener('pagehide', closeMenu);
+
+const serviceNav = document.querySelector('.service-nav');
+const toggleServices = serviceNav.querySelector('button');
+function setDropdown(open) {
+  serviceNav.classList.toggle('expanded',open);
+  toggleServices.setAttribute('aria-expanded',String(open));
+}
+toggleServices.onclick = () => setDropdown(!serviceNav.classList.contains('expanded'));
+serviceNav.onpointerenter = e => {if(e.pointerType==='mouse' && !mobileBreakpoint.matches) setDropdown(true)};
+serviceNav.onpointerleave = e => {if(e.pointerType==='mouse' && !mobileBreakpoint.matches && !serviceNav.contains(document.activeElement)) setDropdown(false)};
+serviceNav.onfocusout = e => {if(!serviceNav.contains(e.relatedTarget)) setDropdown(false)};
+document.addEventListener('pointerdown', e => {if(!serviceNav.contains(e.target)) setDropdown(false)});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && serviceNav.classList.contains('expanded')) {
+    setDropdown(false);
+    toggleServices.focus();
+  }
+});
+document.querySelector('#footer').innerHTML='<div class="foot-inner"><div>'+brand+'<p>'+escapeText(site.footer)+'</p><a href="mailto:'+escapeText(site.email)+'">'+escapeText(site.email)+'</a>'+(site.address?'<p>'+escapeText(site.address)+'</p>':'')+'</div><nav aria-label="Footer" class="foot-links">'+Object.entries({about:'About',services:'Services',team:'Team',reviews:'Reviews',pricing:'Pricing',contact:'Contact',privacy:'Privacy Policy',terms:'Terms & Conditions',cookies:'Cookie Policy'}).map(([k,v])=>link(k,v)).join('')+'</nav><div class="foot-note"><p>'+escapeText(site.disclaimer)+'</p></div></div>';
+const footer=document.querySelector('.foot-inner');
+const signature=document.createElement('a');signature.className='foot-signature';signature.href=links.home;signature.textContent=site.name;
+const credits=document.createElement('details');
+credits.innerHTML='<summary>Menu illustration credits</summary><p>Flaticon illustrations by <a href="https://www.flaticon.com/free-icon/magnifying-glass_8800510">Haca Studio</a>, <a href="https://www.flaticon.com/free-icon/megaphone_6803698">yaicon</a> and <a href="https://www.flaticon.com/free-icon/light-bulb_251683">Freepik</a>.</p>';
+footer.querySelector('.foot-note').append(credits);
+footer.insertBefore(signature,footer.querySelector('.foot-note'));
+const sculpture = document.createElement('img');
+sculpture.className = 'footer-sculpture';
+sculpture.src = 'img/footer-sculpture.webp';
+sculpture.alt = '';
+sculpture.loading = 'lazy';
+footer.append(sculpture);
+let policyAccepted=false;
+try{policyAccepted=!!localStorage.getItem('loud-policy')}catch{}
+if(!policyAccepted){const chip=document.createElement('aside');chip.className='policy-chip';chip.setAttribute('aria-label','Cookie policy');chip.innerHTML='<a href="'+escapeText(links.cookies)+'">Cookie policy</a><button>Got it</button>';chip.querySelector('button').onclick=()=>{try{localStorage.setItem('loud-policy','1')}catch{}chip.remove()};document.body.append(chip)}
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('click',event=>{const a=event.target.closest('a[href]');if(!a||a.target||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||motion.matches)return;const url=new URL(a.href);if(url.origin!==location.origin||!['http:','https:','file:'].includes(url.protocol)||url.pathname===location.pathname||document.querySelector('.travel'))return;event.preventDefault();const cover=document.createElement('div');cover.className='travel';cover.innerHTML='<div class="travel-key"><img src="'+escapeText(site.logo)+'" alt=""><span>'+escapeText(site.name)+'</span><div class="load-rail"><i></i><i></i><i></i><i></i></div></div>';document.body.append(cover);setTimeout(()=>location.assign(url.href),440)});
+window.addEventListener('pageshow',()=>document.querySelector('.travel')?.remove());
+function rotatingDeck(id, render, count) {
+  const deck = document.querySelector('[data-deck="' + id + '"]');
+  let position = 0;
+  const move = step => {
+    position = (position + step + count) % count;
+    render(deck, position);
+  };
+  if (id === 'services') {
+    let start = null;
+    let dragged = false;
+    deck.addEventListener('pointerdown', event => {
+      start = [event.clientX, event.clientY];
+      dragged = false;
+    });
+    deck.addEventListener('pointerup', event => {
+      if (!start) return;
+      const dx = event.clientX - start[0];
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(event.clientY - start[1])) {
+        dragged = true;
+        move(dx > 0 ? -1 : 1);
+      }
+      start = null;
+    });
+    deck.addEventListener('pointercancel', () => { start = null });
+    deck.addEventListener('click', event => {
+      if (dragged) { event.preventDefault(); dragged = false }
+    }, true);
+  }
+  move(0);
+  return move;
+}
+if(document.querySelector('#concepts')){
+const ticker='<div><span>Google Ads</span><b>✳</b><span>Meta Ads</span><b>✦</b><span>Performance Creative</span><b>✳</b><span>YouTube Ads</span><b>✦</b><span>Google Shopping</span><b>✳</b></div>';
+document.querySelector('.ticker-track').innerHTML=ticker.repeat(4);
+const services=[['Google Ads','Reach people searching for exactly what you sell.','google','search','#c2ff49'],['Meta Ads','Give the right audience a reason to pause mid-scroll.','meta','social','#ff81bd'],['Creative studio','Turn one sharp idea into assets made for each placement.','creative','creative','#a5baff']];
+rotatingDeck('services',(deck,i)=>{deck.innerHTML=services.map((_,j)=>{const [name,desc,key,icon,color]=services[(i+j)%services.length];return '<a class="service-card service-'+key+'" href="'+escapeText(links[key])+'" style="background:'+color+'"><img src="img/icon-'+icon+'.webp" alt=""><h3>'+name+'</h3><p>'+desc+'</p><span class="card-link">Explore service</span></a>'}).join('')},3);
+const concepts=[['Product launch','Squeeze play.','A citrus drink launch concept pairing a tight product crop with a single, unmistakable colour. Designed for Instagram feed placements.',10,'#ff81bd'],['Retail creative','Carry colour.','A bold accessory gets a stripped-back product story for a Meta carousel. The bag stays in focus from the first frame to the last.',11,'#b7a0ff'],['Display creative','Think bigger.','A display concept that takes its cue from outdoor posters: a bold silhouette, space around the subject and a single message.',12,'#ffc45a'],['Shopping creative','Up to speed.','An athletic footwear concept exploring how a tactile product detail can carry a Shopping campaign into a social launch.',14,'#c2ff49']];
+const deck = document.querySelector('[data-deck="concepts"]');
+deck.setAttribute('aria-live', 'off');
+let currentConcept = 0;
+let conceptVisible = false;
+let conceptTimer;
+let cycleVersion = 0;
+const slides = concepts.map(([tag, title, copy, photo, color], index) => {
+  const slide = document.createElement('article');
+  slide.className = 'concept-slide';
+  slide.style.backgroundColor = color;
+  slide.classList.toggle('active', index === 0);
+  slide.setAttribute('aria-hidden', String(index !== 0));
+  slide.innerHTML = '<figure><img decoding="async" loading="lazy" src="img/p' + photo + '.webp" alt="' + tag + ' campaign study"></figure><div><small>' + tag + ' / Studio concept</small><h3>' + title + '</h3><p>' + copy + '</p></div>';
+  deck.append(slide);
+  return slide;
+});
+function startConceptClock() {
+  clearTimeout(conceptTimer);
+  const version = ++cycleVersion;
+  if (!conceptVisible || document.hidden || motion.matches) return;
+  const next = (currentConcept + 1) % slides.length;
+  const image = slides[next].querySelector('img');
+  image.loading = 'eager';
+  const ready = image.decode().then(() => true, () => image.complete && image.naturalWidth > 0);
+  conceptTimer = setTimeout(async () => {
+    const decoded = await ready;
+    if (version !== cycleVersion) return;
+    if (decoded) {
+      slides[currentConcept].classList.remove('active');
+      slides[currentConcept].setAttribute('aria-hidden', 'true');
+      slides[next].classList.add('active');
+      slides[next].setAttribute('aria-hidden', 'false');
+      currentConcept = next;
+    }
+    startConceptClock();
+  }, 3000);
+}
+new IntersectionObserver(([entry]) => {
+  conceptVisible = entry.isIntersecting;
+  startConceptClock();
+}).observe(deck);
+motion.addEventListener('change', startConceptClock);
+document.addEventListener('visibilitychange', startConceptClock);
+document.querySelector('.team-grid').innerHTML=[['Strategy','Audience research and campaign planning.',15,'strategy'],['Paid media','Google and Meta campaign management.',13,'media'],['Art direction','Photography, motion and ad concepts.',9,'studio']].map(([name,desc,img,icon])=>'<article class="team-item"><figure><img loading="lazy" src="img/p'+img+'.webp" alt="'+name+' editorial study"></figure><img loading="lazy" src="img/icon-'+icon+'.webp" alt=""><h3>'+name+'</h3><p>'+desc+'</p></article>').join('');
+document.querySelector('.pricing-grid').innerHTML=site.plans.map(plan=>'<article class="plan"><h3>'+escapeText(plan.name)+'</h3><div class="price">'+escapeText(plan.price)+' <small>'+escapeText(plan.unit)+'</small></div><p>'+escapeText(plan.summary)+'</p><ul>'+plan.includes.map(item=>'<li>'+escapeText(item)+'</li>').join('')+'</ul><a href="'+escapeText(links.contact)+'" class="btn">Discuss '+escapeText(plan.name)+'</a></article>').join('');
+const bands=['Audience insight  ✳  Search intent','Google Ads  ✦  Meta Ads','Art direction  ✳  Motion design'];
+document.querySelectorAll('.team-item').forEach((card,i)=>{card.tabIndex=0;const band=document.createElement('div');band.className='team-band';band.setAttribute('aria-hidden','true');for(let j=0;j<2;j++){const words=document.createElement('b');words.textContent=(bands[i]+'  /  ').repeat(3);band.append(words)}card.querySelector('figure').append(band)});
+document.querySelectorAll('.plan').forEach((card,i)=>{const bars=document.createElement('div');bars.className='plan-meter';bars.setAttribute('aria-hidden','true');for(let j=0;j<5;j++){const bar=document.createElement('i');bar.style.height=(8+5*((i+j)%5))+'px';bars.append(bar)}card.prepend(bars)});
+if(site.reviews.length){const area=document.querySelector('#reviews-content');area.replaceChildren(...site.reviews.map(review=>{const q=document.createElement('blockquote');q.textContent='“'+review.quote+'” — '+review.author;return q}))}
+const about=document.querySelector('.about');let queued=false;window.addEventListener('scroll',()=>{if(queued||motion.matches)return;queued=true;requestAnimationFrame(()=>{about.style.setProperty('--delta',Math.min(22,Math.max(-22,about.getBoundingClientRect().top*.05))+'px');queued=false})},{passive:true});
+}
+if('IntersectionObserver' in window){const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('revealed');reveal.unobserve(entry.target)}}),{threshold:.05});document.querySelectorAll('main section').forEach(section=>reveal.observe(section))}
+
+function prepareHeading(heading) {
+  if (heading.dataset.typed || !heading.textContent.trim()) return;
+  heading.dataset.typed = 'true';
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  heading.setAttribute('aria-label', heading.innerText.trim().replace(/\s+/g, ' '));
+  let index = 0;
+  for (const node of nodes) {
+    const fragment = document.createDocumentFragment();
+    for (const part of node.data.split(/(\s+)/)) {
+      if (!part.trim()) {fragment.append(part); continue}
+      const word = document.createElement('span');
+      word.className = 'type-word';
+      word.setAttribute('aria-hidden','true');
+      for (const letter of part) {
+        const glyph = document.createElement('span');
+        glyph.className = 'type-glyph';
+        glyph.textContent = letter;
+        glyph.style.setProperty('--delay', (index++ * 27) + 'ms');
+        word.append(glyph);
+      }
+      fragment.append(word);
+    }
+    node.replaceWith(fragment);
+  }
+  headingWatch.observe(heading);
+}
+const headingWatch = new IntersectionObserver(entries => {
+  entries.forEach(({target,isIntersecting}) => {
+    if (isIntersecting) {target.classList.add('typing'); headingWatch.unobserve(target)}
+  });
+});
+function findHeadings(node) {
+  if (node.nodeType !== 1) return;
+  if (node.matches('h1,h2,h3,h4')) prepareHeading(node);
+  node.querySelectorAll('h1,h2,h3,h4').forEach(prepareHeading);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  findHeadings(document.querySelector('main'));
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(findHeadings)))
+    .observe(document.querySelector('main'), {childList:true,subtree:true});
+});

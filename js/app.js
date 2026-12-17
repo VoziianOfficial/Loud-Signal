@@ -283,7 +283,7 @@ sculpture.height = 528;
 footer.append(sculpture);
 let policyAccepted=false;
 try{policyAccepted=!!localStorage.getItem('loud-policy')}catch{}
-if(!policyAccepted){const chip=document.createElement('aside');chip.className='policy-chip';chip.setAttribute('aria-label','Cookie and browser storage notice');chip.innerHTML='<a href="'+escapeText(links.cookies)+'">Notice preference; no tracking</a><button>Got it</button>';chip.querySelector('button').onclick=()=>{try{localStorage.setItem('loud-policy','1')}catch{}chip.remove()};document.body.append(chip)}
+if(!policyAccepted){const chip=document.createElement('aside');chip.className='policy-chip';chip.setAttribute('aria-label','Cookie and browser storage notice');chip.innerHTML='<a href="'+escapeText(links.terms)+'">Terms</a><button>Got it</button>';chip.querySelector('button').onclick=()=>{try{localStorage.setItem('loud-policy','1')}catch{}chip.remove()};document.body.append(chip)}
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 if ('IntersectionObserver' in window && !motion.matches) {
   sculpture.classList.add('footer-sculpture--pending');

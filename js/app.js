@@ -268,7 +268,7 @@ const footerLinkGroups = [
   {privacy:'Privacy Policy',terms:'Terms & Conditions',cookies:'Cookie Policy'}
 ];
 const footerLinks = footerLinkGroups.map(group => '<div class="foot-link-row">'+Object.entries(group).map(([key,label]) => link(key,label)).join('')+'</div>').join('');
-document.querySelector('#footer').innerHTML='<div class="foot-inner"><div>'+brand+'<p>'+escapeText(site.footer)+'</p><a href="mailto:'+escapeText(site.email)+'">'+escapeText(site.email)+'</a>'+(site.address?'<p>'+escapeText(site.address)+'</p>':'')+'</div><nav aria-label="Footer" class="foot-links">'+footerLinks+'</nav><div class="foot-note"><p>'+escapeText(site.disclaimer)+'</p></div></div>';
+document.querySelector('#footer').innerHTML='<div class="foot-inner"><div>'+brand+'<p>'+escapeText(site.footer)+'</p><a href="mailto:'+escapeText(site.email)+'">'+escapeText(site.email)+'</a>'+(site.address?'<p>'+escapeText(site.address)+'</p>':'')+'</div><nav aria-label="Footer" class="foot-links">'+footerLinks+'</nav><div class="foot-note"><p>'+escapeText(site.disclaimer)+'</p><p>© '+escapeText(site.name)+'. Third-party rights remain with their owners.</p></div></div>';
 const footer=document.querySelector('.foot-inner');
 const signature=document.createElement('a');signature.className='foot-signature';signature.href=links.home;signature.textContent=site.name;
 footer.insertBefore(signature,footer.querySelector('.foot-note'));
@@ -283,7 +283,7 @@ sculpture.height = 528;
 footer.append(sculpture);
 let policyAccepted=false;
 try{policyAccepted=!!localStorage.getItem('loud-policy')}catch{}
-if(!policyAccepted){const chip=document.createElement('aside');chip.className='policy-chip';chip.setAttribute('aria-label','Cookie policy');chip.innerHTML='<a href="'+escapeText(links.cookies)+'">Cookie policy</a><button>Got it</button>';chip.querySelector('button').onclick=()=>{try{localStorage.setItem('loud-policy','1')}catch{}chip.remove()};document.body.append(chip)}
+if(!policyAccepted){const chip=document.createElement('aside');chip.className='policy-chip';chip.setAttribute('aria-label','Cookie and browser storage notice');chip.innerHTML='<a href="'+escapeText(links.cookies)+'">Notice preference; no tracking</a><button>Got it</button>';chip.querySelector('button').onclick=()=>{try{localStorage.setItem('loud-policy','1')}catch{}chip.remove()};document.body.append(chip)}
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 if ('IntersectionObserver' in window && !motion.matches) {
   sculpture.classList.add('footer-sculpture--pending');

@@ -4,7 +4,7 @@ window.SITE = {
   "address": "",
   "logo": "img/logo.svg",
   "tabTitle": "Loud Signal | Independent Marketing Studio",
-  "disclaimer": "Independent marketing studio. Google, Meta and their product names are trademarks of their respective owners. Campaign outcomes depend on your offer, audience, budget and market.",
+  "disclaimer": "Independent marketing studio. Google, Meta and their product names are trademarks of their respective owners; references to these platforms do not claim affiliation or endorsement. No specific sales, rankings, ad approval or returns are guaranteed. Campaign outcomes depend on your offer, audience, budget, measurement and market. Studio fees and media spend are separate unless expressly agreed otherwise.",
   "footer": "Independent strategy, media & creative.",
   "hosting": {
     "description": "Our infrastructure uses DigitalOcean and Hetzner servers. Ploi is used for server management, environment configuration and project deployment. Cloudflare provides DNS, CDN, SSL/TLS and website protection. Selected projects use shared hosting such as Hostinger. The provider and processing region selected for this website must be confirmed before publication."

@@ -159,11 +159,11 @@
 .inquiry-form .inquiry-status[data-error] { color: #8b2540; }
 .inquiry-status:empty { display: none; }
 
-@media (max-width: 800px) {
+@media (max-width: 1024px) {
   .inquiry-section { grid-template-columns: 1fr; gap: 1.4rem; }
   .inquiry-copy { display: block; }
   .inquiry-graphic { position: static; height: 16px; margin: 0 0 .65rem; }
-  .inquiry-copy h2 { font-size: clamp(2.55rem, 8vw, 4.5rem); max-width: none; margin: 0 0 .7rem; }
+  .inquiry-copy h2 { font-size: clamp(2.55rem, 8vw, 4.5rem); max-width: none; margin: 0 0 .7rem; text-align: center; }
   .inquiry-copy p { line-height: 1.48; }
   .inquiry-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inquiry-form label:has(select) { grid-column: 1/-1; }

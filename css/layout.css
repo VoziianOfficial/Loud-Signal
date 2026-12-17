@@ -14,10 +14,26 @@ main > .hero .mosaic-grid { opacity: 1; }
   .hero-copy > p { margin-inline: auto; }
   .hero-copy :is(.agency-tag,.lp-crumb,.actions) { justify-content: center; }
   .hero-copy .agency-tag { flex-wrap: wrap; row-gap: 6px; }
+  .route-grid h2 { font-size: clamp(1.85rem,10vw,3.4rem); white-space: nowrap; }
   .lp-law-hero { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .lp-law-intro .lp-crumb { justify-content: center; }
   .lp-law-poster { justify-self: center; width: 96px; min-height: 0; padding: 0; }
   .lp-law-poster .lp-law-art { width: auto; height: 96px; max-height: 96px; }
+}
+@media (max-width: 1024px) {
+  .route-grid > div:first-child > h2 { text-align: center; }
+  :is(#team,#services,#concepts,#service-tests) > .heading {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+  :is(#team,#services,#concepts,#service-tests) > .heading > h2 {
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
 }
 .route-grid .photo-route > div { container-type: inline-size; min-width: 0; }
 .route-grid .photo-route h3 { font-weight: 400; font-size: clamp(1rem, 10cqi, 2.4rem); letter-spacing: -.008em; word-spacing: .04em; line-height: 1.35; white-space: nowrap; }

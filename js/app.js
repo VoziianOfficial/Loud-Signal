@@ -1,4 +1,5 @@
 const site = window.SITE;
+site.email = site.email.trim();
 const links = site.links;
 const escapeText = value => String(value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
 const brandMarks = (platforms, className) => '<span class="brand-marks '+className+'" aria-hidden="true">'+platforms.map(platform => '<img class="brand-mark" src="img/brand-'+platform+(platform === 'google' ? '.png' : '.svg')+'" width="24" height="24" alt="" decoding="async">').join('')+'</span>';
@@ -9,8 +10,31 @@ const isMainPage = !document.body.dataset.pageTitle;
 for (const anchor of document.querySelectorAll('a[href]')) {
   const href = anchor.getAttribute('href');
   const route = isMainPage && href.startsWith('#') ? 'index.html' + href : href;
-  const key = Object.keys(routes).find(key => routes[key] === route);
-  if (key && links[key]) anchor.setAttribute('href', links[key]);
+  const [page, hash] = route.split('#');
+  const key = Object.keys(routes).find(key => routes[key] === route)
+    || Object.keys(routes).find(key => routes[key] === page);
+  if (key && links[key]) {
+    const target = new URL(links[key], location.href);
+    if (hash && !routes[key].includes('#')) target.hash = hash;
+    anchor.setAttribute('href', target.href);
+  }
+}
+for (const element of document.querySelectorAll('[data-site-name]')) element.textContent = site.name;
+for (const element of document.querySelectorAll('[data-site-address]')) {
+  if (!site.address.trim()) continue;
+  element.textContent = site.address;
+  element.classList.remove('legal-pending');
+}
+for (const element of document.querySelectorAll('[data-site-email]')) {
+  const anchor = document.createElement('a');
+  anchor.href = 'mailto:' + site.email.trim();
+  anchor.textContent = site.email.trim();
+  element.replaceChildren(anchor);
+  element.classList.toggle('legal-pending', /\.(example|invalid|test)$/i.test(site.email.trim()));
+}
+for (const element of document.querySelectorAll('[data-site-hosting]')) element.textContent = site.hosting.description;
+for (const element of document.querySelectorAll('meta[data-site-description]')) {
+  element.content = element.dataset.siteDescription.replaceAll('{name}', site.name);
 }
 const brand = '<a class="brand" href="'+escapeText(links.home)+'"><img alt="" src="'+escapeText(site.logo)+'"><span>'+escapeText(site.name)+'</span></a>';
 const link = (key,label) => '<a href="'+escapeText(links[key])+'">'+label+'</a>';

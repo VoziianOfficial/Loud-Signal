@@ -7,11 +7,13 @@
   form.querySelector("[data-inquiry-privacy]").href = links.privacy;
   form.action = settings.endpoint;
   const service = form.elements.service;
+  service.replaceChildren(new Option(service.options[0].textContent, ""));
   for (const choice of settings.services) service.add(new Option(choice, choice));
   const trigger = form.querySelector(".picker-trigger");
   const list = form.querySelector(".picker-options");
   const value = form.querySelector("#picker-value");
   const serviceError = form.querySelector(".picker-error");
+  list.replaceChildren();
   const options = settings.services.map((choice, index) => {
     const option = document.createElement("div");
     option.id = "brief-choice-" + index;
@@ -127,12 +129,16 @@
     status.textContent = "";
     status.removeAttribute("data-error");
     button.disabled = true;
-    button.textContent = "Sending…";
+    button.textContent = settings.sendingLabel;
+    form.setAttribute("aria-busy", "true");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch(form.action, {
         method: "POST",
         body: new FormData(form),
-        headers: { Accept: "application/json" }
+        headers: { Accept: "application/json" },
+        signal: controller.signal
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) {
@@ -142,10 +148,12 @@
       form.reset();
     } catch (error) {
       status.setAttribute("data-error", "");
-      status.textContent = error instanceof SyntaxError || error instanceof TypeError || !error.message
-        ? "We couldn’t send your brief. Please try again in a moment."
+      status.textContent = error instanceof SyntaxError || error instanceof TypeError || error.name === "AbortError" || !error.message
+        ? settings.error
         : error.message;
     } finally {
+      window.clearTimeout(timeout);
+      form.removeAttribute("aria-busy");
       button.disabled = false;
       button.textContent = settings.submitLabel;
     }

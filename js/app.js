@@ -21,9 +21,15 @@ const serviceLinks = serviceItems.map(([key,label,icon]) =>
   '<a href="'+escapeText(links[key])+'"><span class="service-menu-icon service-menu-icon--'+key+'" aria-hidden="true">'+(icon ? '<img src="img/'+icon+'" alt="" width="24" height="24" decoding="async">' : materialIcon('auto_awesome'))+'</span><span>'+label+'</span></a>'
 ).join('');
 const serviceMenu = '<div class="service-nav"><div class="service-trigger">'+link('services','Services')+'<button type="button" aria-label="Show service pages" aria-expanded="false" aria-controls="service-options">'+materialIcon('expand_more')+'</button></div><div class="service-options" id="service-options">'+serviceLinks+'</div></div>';
-document.querySelector('#header').innerHTML = '<div class="nav-inner">'+brand+'<nav class="nav-links" aria-label="Main navigation">'+link('about','About')+serviceMenu+link('team','Team')+link('reviews','Reviews')+link('pricing','Pricing')+'</nav><a class="btn" href="'+escapeText(links.contact)+'">Let’s talk</a><button type="button" class="menu-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-navigation">'+materialIcon('menu')+'Menu</button></div>';
+document.querySelector('#header').innerHTML = '<div class="nav-inner">'+brand+'<nav class="nav-links" aria-label="Main navigation">'+link('about','About')+serviceMenu+link('team','Team')+link('reviews','Reviews')+link('pricing','Pricing')+'</nav><a class="btn" href="'+escapeText(links.contact)+'">Let’s talk</a><button type="button" class="menu-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-navigation" aria-label="Open menu">'+materialIcon('menu')+'<span class="menu-toggle-label">Menu</span></button></div>';
 
 const menu = document.querySelector('.menu-toggle');
+const siteHeader = document.querySelector('#header');
+const headerPlaceholder = document.createElement('div');
+headerPlaceholder.className = 'menu-header-placeholder';
+headerPlaceholder.setAttribute('aria-hidden', 'true');
+const menuLabel = menu.querySelector('.menu-toggle-label');
+const menuIcon = menu.querySelector('.material-icon');
 const mobileNav = document.createElement('dialog');
 mobileNav.id = 'mobile-navigation';
 mobileNav.className = 'mobile-navigation';
@@ -37,53 +43,184 @@ const mobileItems = [
   ['contact','Contact','faces-mic.webp']
 ];
 const mobileRows = mobileItems.map(([key,label,icon]) => {
-  const row = '<a class="menu-row-link" href="'+escapeText(links[key])+'"><img alt="" src="img/'+icon+'"><span>'+label+'</span></a>';
-  if (key === 'services') return '<div class="menu-row menu-services">'+row+'<button type="button" class="menu-expand" aria-controls="mobile-service-options" aria-expanded="false" aria-label="Show service pages">'+materialIcon('add')+'</button><div id="mobile-service-options" hidden>'+serviceLinks+'</div></div>';
+  const row = '<a class="menu-row-link" href="'+escapeText(links[key])+'"><img alt="" src="img/'+icon+'" width="44" height="44" decoding="async"><span class="menu-row-label">'+label+'</span></a>';
+  if (key === 'services') return '<div class="menu-row menu-services">'+row+'<button type="button" class="menu-expand" aria-controls="mobile-service-options" aria-expanded="false" aria-label="Show service pages">'+materialIcon('add')+'</button><div id="mobile-service-options" hidden><div class="mobile-service-list">'+serviceLinks+'</div></div></div>';
   return '<div class="menu-row">'+row+'</div>';
 }).join('');
-mobileNav.innerHTML = '<div class="menu-toolbar">'+brand+'<button class="menu-dismiss" type="button" autofocus>'+materialIcon('close')+'Close</button></div><div class="mobile-menu-scroll"><div class="mobile-menu-content"><div class="menu-art" aria-hidden="true"><img src="img/object-ads.webp" alt=""><img src="img/process-pointer.webp" alt=""></div><nav aria-label="Mobile navigation">'+mobileRows+'</nav></div></div>';
+const mobileLegal = [['privacy','Privacy','Privacy Policy'],['terms','Terms','Terms & Conditions'],['cookies','Cookies','Cookie Policy']].map(([key,label,title]) => '<a href="'+escapeText(links[key])+'" aria-label="'+escapeText(title)+'">'+label+'</a>').join('');
+mobileNav.innerHTML = '<div class="menu-panel"><div class="menu-header-slot"></div><div class="menu-surface"><div class="mobile-menu-scroll"><div class="mobile-menu-content"><div class="menu-art" aria-hidden="true"><img src="img/object-ads.webp" alt=""><img src="img/process-pointer.webp" alt=""></div><nav aria-label="Mobile navigation">'+mobileRows+'</nav><span class="menu-colour-rail" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div></div><nav class="menu-legal" aria-label="Legal pages">'+mobileLegal+'</nav></div></div>';
 document.body.append(mobileNav);
 const mobileBreakpoint = matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)');
+const menuMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const menuHeaderSlot = mobileNav.querySelector('.menu-header-slot');
+const menuSurface = mobileNav.querySelector('.menu-surface');
 const expandServices = mobileNav.querySelector('.menu-expand');
 const mobileServices = document.querySelector('#mobile-service-options');
-function showMobileServices(expanded) {
-  mobileServices.hidden = !expanded;
+const mobileServiceList = mobileServices.firstElementChild;
+let servicesExpanded = false;
+let servicesAnimation = null;
+function showMobileServices(expanded, { immediate = false } = {}) {
+  const from = mobileServices.hidden ? 0 : mobileServices.getBoundingClientRect().height;
+  mobileServices.style.height = from + 'px';
+  servicesAnimation?.cancel();
+  servicesAnimation = null;
+  servicesExpanded = expanded;
+  mobileServices.hidden = false;
+  mobileServices.inert = !expanded;
   expandServices.setAttribute('aria-expanded', String(expanded));
   expandServices.setAttribute('aria-label', expanded ? 'Hide service pages' : 'Show service pages');
+  const to = expanded ? mobileServiceList.getBoundingClientRect().height : 0;
+  const finish = () => {
+    mobileServices.hidden = !servicesExpanded;
+    mobileServices.style.removeProperty('height');
+    servicesAnimation?.cancel();
+    servicesAnimation = null;
+  };
+  if (immediate || menuMotion.matches || !mobileServices.animate || Math.abs(to - from) < .5) {
+    finish();
+    return;
+  }
+  const animation = mobileServices.animate([{height:from+'px'}, {height:to+'px'}], {
+    duration: 360, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'both'
+  });
+  servicesAnimation = animation;
+  animation.onfinish = () => {
+    if (servicesAnimation === animation) finish();
+  };
 }
 let menuScrollPosition = 0;
-function closeMenu() {
-  if (!mobileNav.open) return;
-  mobileNav.close();
+let menuPhase = 'closed';
+let panelAnimation = null;
+let itemAnimations = [];
+let menuDestination = null;
+let returnMenuFocus = true;
+
+function setMenuButton(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menuLabel.textContent = open ? 'Close' : 'Menu';
+  menuIcon.classList.toggle('material-menu', !open);
+  menuIcon.classList.toggle('material-close', open);
+}
+
+function finishMenuClose() {
+  menuPhase = 'closed';
+  mobileNav.classList.remove('is-visible');
+  if (mobileNav.open) mobileNav.close();
+  if (headerPlaceholder.isConnected) headerPlaceholder.replaceWith(siteHeader);
+  panelAnimation?.cancel();
+  panelAnimation = null;
+  itemAnimations.forEach(animation => animation.cancel());
+  itemAnimations = [];
   document.documentElement.classList.remove('menu-locked');
   document.body.style.removeProperty('--menu-offset');
   window.scrollTo({top: menuScrollPosition, behavior: 'instant'});
+  setMenuButton(false);
+  showMobileServices(false, {immediate:true});
+  if (returnMenuFocus && mobileBreakpoint.matches) menu.focus({preventScroll:true});
+  const destination = menuDestination;
+  menuDestination = null;
+  if (destination) location.assign(destination);
+}
+
+function closeMenu({ immediate = false, returnFocus = true } = {}) {
+  if (!mobileNav.open) return;
+  returnMenuFocus = returnFocus;
   menu.setAttribute('aria-expanded', 'false');
-  showMobileServices(false);
+  mobileNav.classList.remove('is-visible');
+  if (immediate || menuMotion.matches || !menuSurface.animate) {
+    finishMenuClose();
+    return;
+  }
+  if (menuPhase === 'closing') return;
+  menuPhase = 'closing';
+  const current = getComputedStyle(menuSurface);
+  const from = {opacity:current.opacity, transform:current.transform};
+  panelAnimation?.cancel();
+  const animation = menuSurface.animate([from, {opacity:0, transform:'translateY(-10px)'}], {
+    duration:360, easing:'cubic-bezier(.4,0,.2,1)', fill:'both'
+  });
+  panelAnimation = animation;
+  animation.onfinish = () => {
+    if (panelAnimation === animation) finishMenuClose();
+  };
 }
 menu.addEventListener('click', () => {
-  if (mobileNav.open) return;
+  if (mobileNav.open) {
+    closeMenu();
+    return;
+  }
+  menuPhase = 'opening';
+  menuDestination = null;
   menuScrollPosition = window.scrollY;
+  headerPlaceholder.style.height = siteHeader.getBoundingClientRect().height + 'px';
+  siteHeader.before(headerPlaceholder);
   document.body.style.setProperty('--menu-offset', -menuScrollPosition+'px');
   document.documentElement.classList.add('menu-locked');
+  menuHeaderSlot.append(siteHeader);
   mobileNav.showModal();
   mobileNav.querySelector('.mobile-menu-scroll').scrollTop = 0;
-  menu.setAttribute('aria-expanded','true');
+  setMenuButton(true);
+  menu.focus({preventScroll:true});
+  getComputedStyle(mobileNav, '::backdrop').opacity;
+  mobileNav.classList.add('is-visible');
+  if (menuMotion.matches || !menuSurface.animate) {
+    menuPhase = 'open';
+    return;
+  }
+  const animation = menuSurface.animate([
+    {opacity:0, transform:'translateY(-12px)'},
+    {opacity:1, transform:'translateY(0)'}
+  ], {duration:440, easing:'cubic-bezier(.2,.8,.2,1)', fill:'both'});
+  panelAnimation = animation;
+  animation.onfinish = () => {
+    if (panelAnimation !== animation || menuPhase !== 'opening') return;
+    menuPhase = 'open';
+    panelAnimation = null;
+    animation.cancel();
+  };
+  itemAnimations = [...mobileNav.querySelectorAll('.menu-art, .menu-row, .menu-colour-rail')].map((item, index) =>
+    item.animate([{opacity:0, transform:'translateY(12px)'}, {opacity:1, transform:'translateY(0)'}], {
+      duration:400, delay:45 + index * 28, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'
+    })
+  );
 });
-mobileNav.querySelector('.menu-dismiss').addEventListener('click', closeMenu);
-expandServices.addEventListener('click', () => showMobileServices(mobileServices.hidden));
+expandServices.addEventListener('click', () => showMobileServices(!servicesExpanded));
 mobileNav.addEventListener('cancel', event => {
   event.preventDefault();
   closeMenu();
 });
 mobileNav.addEventListener('click', event => {
-  if (event.target.closest('a')) closeMenu();
+  const anchor = event.target.closest('a[href]');
+  if (!anchor || event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || anchor.target || anchor.hasAttribute('download')) return;
+  event.preventDefault();
+  if (menuPhase === 'closing') return;
+  menuDestination = anchor.href;
+  closeMenu({returnFocus:false});
+});
+mobileNav.addEventListener('close', () => {
+  if (menuPhase !== 'closed') finishMenuClose();
 });
 mobileBreakpoint.addEventListener('change', () => {
-  if (!mobileBreakpoint.matches) closeMenu();
+  if (!mobileBreakpoint.matches) closeMenu({immediate:true, returnFocus:false});
   setDropdown(false);
 });
-window.addEventListener('pagehide', closeMenu);
+menuMotion.addEventListener('change', () => {
+  if (!menuMotion.matches) return;
+  if (menuPhase === 'closing') finishMenuClose();
+  else if (mobileNav.open) {
+    panelAnimation?.cancel();
+    panelAnimation = null;
+    itemAnimations.forEach(animation => animation.cancel());
+    itemAnimations = [];
+    menuPhase = 'open';
+  }
+  showMobileServices(servicesExpanded, {immediate:true});
+});
+window.addEventListener('pagehide', () => {
+  menuDestination = null;
+  closeMenu({immediate:true, returnFocus:false});
+});
 
 const serviceNav = document.querySelector('.service-nav');
 const toggleServices = serviceNav.querySelector('button');

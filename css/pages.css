@@ -182,7 +182,7 @@
 .lp-back>span{z-index:2;margin:18px;padding:6px 12px;box-shadow:2px 3px 0 var(--ink)}
 @media(max-width:650px){.lp-process ul{gap:17px}.lp-process li{--tilt:-.55deg;--reverse-tilt:.55deg}.lp-process li:nth-child(2){--tilt:.6deg;--reverse-tilt:-.45deg}.lp-process li:nth-child(3){--tilt:-.3deg;--reverse-tilt:.45deg}.lp-front{--card-pad:18px;--stage-size:44px}.lp-back>span{margin:14px}}
 @media(prefers-reduced-motion:reduce){.lp-flip:is(:focus-visible,[aria-pressed=true]){transform:rotate(var(--tilt))}}
-.service-tests .heading{align-items:flex-end}
+.service-tests .heading{align-items:flex-end;justify-content:flex-end;text-align:right}
 
 
 

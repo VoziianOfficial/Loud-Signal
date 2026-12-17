@@ -5,8 +5,6 @@
   --symbol-expand-more: url(../img/material/expand_more.svg);
   --symbol-close: url(../img/material/close.svg);
   --symbol-menu: url(../img/material/menu.svg);
-  --symbol-chevron-left: url(../img/material/chevron_left.svg);
-  --symbol-chevron-right: url(../img/material/chevron_right.svg);
   --symbol-check: url(../img/material/check.svg);
   --symbol-search: url(../img/material/search.svg);
   --symbol-auto-awesome: url(../img/material/auto_awesome.svg);
@@ -39,8 +37,6 @@
 .material-expand-more { --material-symbol: var(--symbol-expand-more); }
 .material-close { --material-symbol: var(--symbol-close); }
 .material-menu { --material-symbol: var(--symbol-menu); }
-.material-chevron-left { --material-symbol: var(--symbol-chevron-left); }
-.material-chevron-right { --material-symbol: var(--symbol-chevron-right); }
 .material-check { --material-symbol: var(--symbol-check); }
 .material-search { --material-symbol: var(--symbol-search); }
 .material-auto-awesome { --material-symbol: var(--symbol-auto-awesome); }

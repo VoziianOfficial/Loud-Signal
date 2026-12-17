@@ -26,12 +26,13 @@
 .cb-tabs button:last-child::after { content: none; }
 .cb-tabs button:hover { box-shadow: inset 0 -3px #302d36; }
 .cb-tabs button:focus-visible { outline: 2px dashed #222; outline-offset: -5px; z-index: 3; }
-.cb-panel { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); gap: clamp(1.25rem,6vw,6rem); align-items: center; padding: clamp(1.4rem,3vw,3rem); border-radius: 0 1.7rem 1.7rem 1.7rem; color: var(--cb-dark); background: var(--cb-lemon); }
+.cb-panel { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: clamp(1.25rem,3vw,3rem); align-items: center; padding: clamp(1.4rem,3vw,3rem); border-radius: 0 1.7rem 1.7rem 1.7rem; color: var(--cb-dark); background: var(--cb-lemon); }
 .cb-panel[hidden] { display: none; }
 #panel-social { background: var(--cb-periwinkle); }
 #panel-studio { background: var(--cb-orchid); }
-.cb-story h3 { font-size: clamp(2.6rem,4.5vw,5.1rem); line-height: .96; }
-.cb-story p { max-width: 38ch; margin: .85rem 0 1rem; font-size: clamp(1rem,1.2vw,1.15rem); line-height: 1.45; }
+.cb-story { min-width: 0; container-type: inline-size; }
+.cb-story h3 { font-size: clamp(1.9rem,10cqi,4.6rem); line-height: 1.02; white-space: nowrap; }
+.cb-story p { max-width: none; margin: .9rem 0; font-size: clamp(1rem,1.2vw,1.15rem); line-height: 1.55; }
 .cb-action { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .cb-action:hover { text-decoration-thickness: 2px; }
 .cb-story, .cb-demo { animation: cb-appear .35s ease-out; }
@@ -84,20 +85,20 @@
 .social-planner { width:clamp(4.9rem,12vw,12rem); right:4%; animation:cb-calendar-rock 5.1s ease-in-out infinite; }
 @keyframes cb-ledger-drift { 0%,100%{transform:translateY(-49%) rotate(-6deg)} 50%{transform:translateY(-53%) rotate(-2deg)} }
 @keyframes cb-calendar-rock { 0%,100%{transform:translateY(-50%) perspective(400px) rotateY(-8deg) rotate(2deg)} 50%{transform:translateY(-50%) perspective(400px) rotateY(6deg) rotate(-2deg)} }
+@media (max-width: 760px) {
+  .cb-panel { grid-template-columns: 1fr; gap: 1.25rem; }
+  .cb-demo { justify-self: center; }
+}
 @media (max-width: 680px) {
   .cb-intro { margin-bottom: 1.25rem; }
   .cb-intro h2,.campaign-benefits h2 { font-size: clamp(2.7rem,8.4vw,3.8rem); }
   .cb-panel { gap: 1.1rem; padding: 1.1rem; border-radius: 0 0 1rem 1rem; }
   .cb-tabs button { font-size: .84rem; border-radius: .85rem .85rem 0 0; padding-inline: .25rem; }
-  .cb-story h3 { font-size: clamp(2.1rem,6vw,3.1rem); }
-  .cb-story p { margin: .55rem 0 .35rem; }
+  .cb-story p { margin: .75rem 0; }
   .cb-benefit { padding-right: clamp(5rem,20vw,8rem); }
 }
 @media (max-width: 520px) {
-  .cb-panel { grid-template-columns: 1fr; gap: .6rem; }
-  .cb-story h3 br { display: none; }
-  .cb-story h3 br::after { content: " "; }
-  .cb-story h3 { font-size: 2.25rem; }
+  .cb-panel { gap: .9rem; }
   .cb-screen { height: 8rem; }
   .cb-demo { max-width: 100%; }
   .cb-seal { left: -.38rem; }

@@ -1,6 +1,8 @@
 const site = window.SITE;
 const links = site.links;
 const escapeText = value => String(value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+const brandMarks = (platforms, className) => '<span class="brand-marks '+className+'" aria-hidden="true">'+platforms.map(platform => '<img class="brand-mark" src="img/brand-'+platform+(platform === 'google' ? '.png' : '.svg')+'" width="24" height="24" alt="" decoding="async">').join('')+'</span>';
+const materialIcon = name => '<span class="material-icon material-'+name.replaceAll('_', '-')+'" aria-hidden="true"></span>';
 const routes = {home:'index.html',google:'google.html',meta:'meta.html',creative:'creative.html',privacy:'privacy.html',terms:'terms.html',cookies:'cookies.html'};
 for (const key of ['about','services','concepts','team','pricing','reviews','contact']) routes[key] = 'index.html#' + key;
 const isMainPage = !document.body.dataset.pageTitle;
@@ -14,13 +16,12 @@ const brand = '<a class="brand" href="'+escapeText(links.home)+'"><img alt="" sr
 const link = (key,label) => '<a href="'+escapeText(links[key])+'">'+label+'</a>';
 document.title = [document.body.dataset.pageTitle,site.tabTitle].filter(Boolean).join(' | ');
 document.querySelector('link[rel="icon"]').href = site.logo;
-const serviceItems = [['google','Google Ads','search'],['meta','Meta Ads','social'],['creative','Creative studio','creative']];
+const serviceItems = [['google','Google Ads','brand-google-ads.svg'],['meta','Meta Ads','brand-meta.svg'],['creative','Creative studio',null]];
 const serviceLinks = serviceItems.map(([key,label,icon]) =>
-  '<a href="'+escapeText(links[key])+'"><img src="img/nav-'+icon+'.webp" alt=""><span>'+label+'</span></a>'
+  '<a href="'+escapeText(links[key])+'"><span class="service-menu-icon service-menu-icon--'+key+'" aria-hidden="true">'+(icon ? '<img src="img/'+icon+'" alt="" width="24" height="24" decoding="async">' : materialIcon('auto_awesome'))+'</span><span>'+label+'</span></a>'
 ).join('');
-const serviceMenu = '<div class="service-nav"><div class="service-trigger">'+link('services','Services')+'<button type="button" aria-label="Show service pages" aria-expanded="false" aria-controls="service-options"><i></i></button></div><div class="service-options" id="service-options">'+serviceLinks+'</div></div>';
-const menuBars = '<span class="nav-bars" aria-hidden="true"><i></i><i></i></span>';
-document.querySelector('#header').innerHTML = '<div class="nav-inner">'+brand+'<nav class="nav-links" aria-label="Main navigation">'+link('about','About')+serviceMenu+link('team','Team')+link('reviews','Reviews')+link('pricing','Pricing')+'</nav><a class="btn" href="'+escapeText(links.contact)+'">Let’s talk</a><button type="button" class="menu-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-navigation">'+menuBars+'Menu</button></div>';
+const serviceMenu = '<div class="service-nav"><div class="service-trigger">'+link('services','Services')+'<button type="button" aria-label="Show service pages" aria-expanded="false" aria-controls="service-options">'+materialIcon('expand_more')+'</button></div><div class="service-options" id="service-options">'+serviceLinks+'</div></div>';
+document.querySelector('#header').innerHTML = '<div class="nav-inner">'+brand+'<nav class="nav-links" aria-label="Main navigation">'+link('about','About')+serviceMenu+link('team','Team')+link('reviews','Reviews')+link('pricing','Pricing')+'</nav><a class="btn" href="'+escapeText(links.contact)+'">Let’s talk</a><button type="button" class="menu-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobile-navigation">'+materialIcon('menu')+'Menu</button></div>';
 
 const menu = document.querySelector('.menu-toggle');
 const mobileNav = document.createElement('dialog');
@@ -37,10 +38,10 @@ const mobileItems = [
 ];
 const mobileRows = mobileItems.map(([key,label,icon]) => {
   const row = '<a class="menu-row-link" href="'+escapeText(links[key])+'"><img alt="" src="img/'+icon+'"><span>'+label+'</span></a>';
-  if (key === 'services') return '<div class="menu-row menu-services">'+row+'<button type="button" class="menu-expand" aria-controls="mobile-service-options" aria-expanded="false" aria-label="Show service pages"><i></i></button><div id="mobile-service-options" hidden>'+serviceLinks+'</div></div>';
+  if (key === 'services') return '<div class="menu-row menu-services">'+row+'<button type="button" class="menu-expand" aria-controls="mobile-service-options" aria-expanded="false" aria-label="Show service pages">'+materialIcon('add')+'</button><div id="mobile-service-options" hidden>'+serviceLinks+'</div></div>';
   return '<div class="menu-row">'+row+'</div>';
 }).join('');
-mobileNav.innerHTML = '<div class="menu-toolbar">'+brand+'<button class="menu-dismiss" type="button" autofocus>'+menuBars+'Close</button></div><div class="mobile-menu-scroll"><div class="mobile-menu-content"><div class="menu-art" aria-hidden="true"><img src="img/object-ads.webp" alt=""><img src="img/process-pointer.webp" alt=""></div><nav aria-label="Mobile navigation">'+mobileRows+'</nav></div></div>';
+mobileNav.innerHTML = '<div class="menu-toolbar">'+brand+'<button class="menu-dismiss" type="button" autofocus>'+materialIcon('close')+'Close</button></div><div class="mobile-menu-scroll"><div class="mobile-menu-content"><div class="menu-art" aria-hidden="true"><img src="img/object-ads.webp" alt=""><img src="img/process-pointer.webp" alt=""></div><nav aria-label="Mobile navigation">'+mobileRows+'</nav></div></div>';
 document.body.append(mobileNav);
 const mobileBreakpoint = matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)');
 const expandServices = mobileNav.querySelector('.menu-expand');
@@ -101,23 +102,47 @@ document.addEventListener('keydown', event => {
     toggleServices.focus();
   }
 });
-document.querySelector('#footer').innerHTML='<div class="foot-inner"><div>'+brand+'<p>'+escapeText(site.footer)+'</p><a href="mailto:'+escapeText(site.email)+'">'+escapeText(site.email)+'</a>'+(site.address?'<p>'+escapeText(site.address)+'</p>':'')+'</div><nav aria-label="Footer" class="foot-links">'+Object.entries({about:'About',services:'Services',team:'Team',reviews:'Reviews',pricing:'Pricing',contact:'Contact',privacy:'Privacy Policy',terms:'Terms & Conditions',cookies:'Cookie Policy'}).map(([k,v])=>link(k,v)).join('')+'</nav><div class="foot-note"><p>'+escapeText(site.disclaimer)+'</p></div></div>';
+const footerLinkGroups = [
+  {about:'About',services:'Services',team:'Team',reviews:'Reviews',pricing:'Pricing',contact:'Contact'},
+  {privacy:'Privacy Policy',terms:'Terms & Conditions',cookies:'Cookie Policy'}
+];
+const footerLinks = footerLinkGroups.map(group => '<div class="foot-link-row">'+Object.entries(group).map(([key,label]) => link(key,label)).join('')+'</div>').join('');
+document.querySelector('#footer').innerHTML='<div class="foot-inner"><div>'+brand+'<p>'+escapeText(site.footer)+'</p><a href="mailto:'+escapeText(site.email)+'">'+escapeText(site.email)+'</a>'+(site.address?'<p>'+escapeText(site.address)+'</p>':'')+'</div><nav aria-label="Footer" class="foot-links">'+footerLinks+'</nav><div class="foot-note"><p>'+escapeText(site.disclaimer)+'</p></div></div>';
 const footer=document.querySelector('.foot-inner');
 const signature=document.createElement('a');signature.className='foot-signature';signature.href=links.home;signature.textContent=site.name;
-const credits=document.createElement('details');
-credits.innerHTML='<summary>Menu illustration credits</summary><p>Flaticon illustrations by <a href="https://www.flaticon.com/free-icon/magnifying-glass_8800510">Haca Studio</a>, <a href="https://www.flaticon.com/free-icon/megaphone_6803698">yaicon</a> and <a href="https://www.flaticon.com/free-icon/light-bulb_251683">Freepik</a>.</p>';
-footer.querySelector('.foot-note').append(credits);
 footer.insertBefore(signature,footer.querySelector('.foot-note'));
 const sculpture = document.createElement('img');
 sculpture.className = 'footer-sculpture';
 sculpture.src = 'img/footer-sculpture.webp';
 sculpture.alt = '';
 sculpture.loading = 'lazy';
+sculpture.decoding = 'async';
+sculpture.width = 528;
+sculpture.height = 528;
 footer.append(sculpture);
 let policyAccepted=false;
 try{policyAccepted=!!localStorage.getItem('loud-policy')}catch{}
 if(!policyAccepted){const chip=document.createElement('aside');chip.className='policy-chip';chip.setAttribute('aria-label','Cookie policy');chip.innerHTML='<a href="'+escapeText(links.cookies)+'">Cookie policy</a><button>Got it</button>';chip.querySelector('button').onclick=()=>{try{localStorage.setItem('loud-policy','1')}catch{}chip.remove()};document.body.append(chip)}
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window && !motion.matches) {
+  sculpture.classList.add('footer-sculpture--pending');
+  const footerDrop = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || entry.intersectionRatio < .3) continue;
+      footerDrop.unobserve(sculpture);
+      sculpture.decode().catch(() => {}).then(() => {
+        sculpture.classList.remove('footer-sculpture--pending');
+        if (!motion.matches) sculpture.classList.add('footer-sculpture--dropping');
+      });
+    }
+  }, {threshold: .3});
+  footerDrop.observe(sculpture);
+  motion.addEventListener('change', event => {
+    if (!event.matches) return;
+    footerDrop.disconnect();
+    sculpture.classList.remove('footer-sculpture--pending', 'footer-sculpture--dropping');
+  });
+}
 document.addEventListener('click',event=>{const a=event.target.closest('a[href]');if(!a||a.target||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||motion.matches)return;const url=new URL(a.href);if(url.origin!==location.origin||!['http:','https:','file:'].includes(url.protocol)||url.pathname===location.pathname||document.querySelector('.travel'))return;event.preventDefault();const cover=document.createElement('div');cover.className='travel';cover.innerHTML='<div class="travel-key"><img src="'+escapeText(site.logo)+'" alt=""><span>'+escapeText(site.name)+'</span><div class="load-rail"><i></i><i></i><i></i><i></i></div></div>';document.body.append(cover);setTimeout(()=>location.assign(url.href),440)});
 window.addEventListener('pageshow',()=>document.querySelector('.travel')?.remove());
 function rotatingDeck(id, render, count) {
@@ -152,10 +177,10 @@ function rotatingDeck(id, render, count) {
   return move;
 }
 if(document.querySelector('#concepts')){
-const ticker='<div><span>Google Ads</span><b>✳</b><span>Meta Ads</span><b>✦</b><span>Performance Creative</span><b>✳</b><span>YouTube Ads</span><b>✦</b><span>Google Shopping</span><b>✳</b></div>';
+const ticker='<div>'+[['Google Ads','ads_click'],['Meta Ads','campaign'],['Performance Creative','auto_awesome'],['YouTube Ads','play_circle'],['Google Shopping','shopping_bag']].map(([label, icon])=>'<span>'+label+'</span>'+materialIcon(icon)).join('')+'</div>';
 document.querySelector('.ticker-track').innerHTML=ticker.repeat(4);
 const services=[['Google Ads','Reach people searching for exactly what you sell.','google','search','#c2ff49'],['Meta Ads','Give the right audience a reason to pause mid-scroll.','meta','social','#ff81bd'],['Creative studio','Turn one sharp idea into assets made for each placement.','creative','creative','#a5baff']];
-rotatingDeck('services',(deck,i)=>{deck.innerHTML=services.map((_,j)=>{const [name,desc,key,icon,color]=services[(i+j)%services.length];return '<a class="service-card service-'+key+'" href="'+escapeText(links[key])+'" style="background:'+color+'"><img src="img/icon-'+icon+'.webp" alt=""><h3>'+name+'</h3><p>'+desc+'</p><span class="card-link">Explore service</span></a>'}).join('')},3);
+rotatingDeck('services',(deck,i)=>{deck.innerHTML=services.map((_,j)=>{const [name,desc,key,icon,color]=services[(i+j)%services.length];return '<a class="service-card service-'+key+'" href="'+escapeText(links[key])+'" style="background:'+color+'">'+brandMarks([key === 'creative' ? 'youtube' : key], 'service-brand')+'<img src="img/icon-'+icon+'.webp" alt=""><h3>'+name+'</h3><p>'+desc+'</p><span class="card-link">Explore service</span></a>'}).join('')},3);
 const concepts=[['Product launch','Squeeze play.','A citrus drink launch concept pairing a tight product crop with a single, unmistakable colour. Designed for Instagram feed placements.',10,'#ff81bd'],['Retail creative','Carry colour.','A bold accessory gets a stripped-back product story for a Meta carousel. The bag stays in focus from the first frame to the last.',11,'#b7a0ff'],['Display creative','Think bigger.','A display concept that takes its cue from outdoor posters: a bold silhouette, space around the subject and a single message.',12,'#ffc45a'],['Shopping creative','Up to speed.','An athletic footwear concept exploring how a tactile product detail can carry a Shopping campaign into a social launch.',14,'#c2ff49']];
 const deck = document.querySelector('[data-deck="concepts"]');
 deck.setAttribute('aria-live', 'off');
@@ -201,14 +226,41 @@ new IntersectionObserver(([entry]) => {
 motion.addEventListener('change', startConceptClock);
 document.addEventListener('visibilitychange', startConceptClock);
 document.querySelector('.team-grid').innerHTML=[['Strategy','Audience research and campaign planning.',15,'strategy'],['Paid media','Google and Meta campaign management.',13,'media'],['Art direction','Photography, motion and ad concepts.',9,'studio']].map(([name,desc,img,icon])=>'<article class="team-item"><figure><img loading="lazy" src="img/p'+img+'.webp" alt="'+name+' editorial study"></figure><img loading="lazy" src="img/icon-'+icon+'.webp" alt=""><h3>'+name+'</h3><p>'+desc+'</p></article>').join('');
-document.querySelector('.pricing-grid').innerHTML=site.plans.map(plan=>'<article class="plan"><h3>'+escapeText(plan.name)+'</h3><div class="price">'+escapeText(plan.price)+' <small>'+escapeText(plan.unit)+'</small></div><p>'+escapeText(plan.summary)+'</p><ul>'+plan.includes.map(item=>'<li>'+escapeText(item)+'</li>').join('')+'</ul><a href="'+escapeText(links.contact)+'" class="btn">Discuss '+escapeText(plan.name)+'</a></article>').join('');
-const bands=['Audience insight  ✳  Search intent','Google Ads  ✦  Meta Ads','Art direction  ✳  Motion design'];
-document.querySelectorAll('.team-item').forEach((card,i)=>{card.tabIndex=0;const band=document.createElement('div');band.className='team-band';band.setAttribute('aria-hidden','true');for(let j=0;j<2;j++){const words=document.createElement('b');words.textContent=(bands[i]+'  /  ').repeat(3);band.append(words)}card.querySelector('figure').append(band)});
-document.querySelectorAll('.plan').forEach((card,i)=>{const bars=document.createElement('div');bars.className='plan-meter';bars.setAttribute('aria-hidden','true');for(let j=0;j<5;j++){const bar=document.createElement('i');bar.style.height=(8+5*((i+j)%5))+'px';bars.append(bar)}card.prepend(bars)});
+document.querySelector('.pricing-grid').innerHTML=site.plans.map(plan=>'<article class="plan">'+brandMarks(['google','meta','youtube'], 'plan-brands')+'<h3>'+escapeText(plan.name)+'</h3><div class="price">'+escapeText(plan.price)+' <small>'+escapeText(plan.unit)+'</small></div><p>'+escapeText(plan.summary)+'</p><ul>'+plan.includes.map(item=>'<li>'+escapeText(item)+'</li>').join('')+'</ul><a href="'+escapeText(links.contact)+'" class="btn">Discuss '+escapeText(plan.name)+'</a></article>').join('');
+const bands=[['Audience insight','Search intent','search'],['Google Ads','Meta Ads','ads_click'],['Art direction','Motion design','auto_awesome']];
+document.querySelectorAll('.team-item').forEach((card,i)=>{card.tabIndex=0;const band=document.createElement('div');band.className='team-band';band.setAttribute('aria-hidden','true');for(let j=0;j<2;j++){const words=document.createElement('b');words.innerHTML=(escapeText(bands[i][0])+' '+materialIcon(bands[i][2])+' '+escapeText(bands[i][1])+'  /  ').repeat(3);band.append(words)}card.querySelector('figure').append(band)});
 if(site.reviews.length){const area=document.querySelector('#reviews-content');area.replaceChildren(...site.reviews.map(review=>{const q=document.createElement('blockquote');q.textContent='“'+review.quote+'” — '+review.author;return q}))}
 const about=document.querySelector('.about');let queued=false;window.addEventListener('scroll',()=>{if(queued||motion.matches)return;queued=true;requestAnimationFrame(()=>{about.style.setProperty('--delta',Math.min(22,Math.max(-22,about.getBoundingClientRect().top*.05))+'px');queued=false})},{passive:true});
 }
 if('IntersectionObserver' in window){const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('revealed');reveal.unobserve(entry.target)}}),{threshold:.05});document.querySelectorAll('main section').forEach(section=>reveal.observe(section))}
+
+const tagStacks = document.querySelectorAll('.tag-stack');
+if (tagStacks.length && 'IntersectionObserver' in window && !motion.matches) {
+  const assembleTags = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove('tag-stack--pending');
+      target.classList.add('tag-stack--assembled');
+      assembleTags.unobserve(target);
+    }
+  }, {threshold: .2, rootMargin: '0px 0px -24px 0px'});
+  for (const stack of tagStacks) {
+    stack.querySelectorAll('a').forEach((tag, index) => {
+      tag.style.setProperty('--tag-index', index);
+    });
+    stack.classList.add('tag-stack--pending');
+    assembleTags.observe(stack);
+    stack.addEventListener('focusin', () => {
+      stack.classList.remove('tag-stack--pending', 'tag-stack--assembled');
+      assembleTags.unobserve(stack);
+    });
+  }
+  motion.addEventListener('change', event => {
+    if (!event.matches) return;
+    assembleTags.disconnect();
+    tagStacks.forEach(stack => stack.classList.remove('tag-stack--pending', 'tag-stack--assembled'));
+  });
+}
 
 function prepareHeading(heading) {
   if (heading.dataset.typed || !heading.textContent.trim()) return;
